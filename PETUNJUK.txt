@@ -1,0 +1,48 @@
+CARIBBEAN LOYALTYCARD — PWA
+
+ISI PAKET
+- index.html: aplikasi utama, fitur asli dipertahankan.
+- manifest.webmanifest: identitas instalasi PWA dan ikon.
+- sw.js: cache aplikasi agar dapat dibuka kembali saat offline setelah kunjungan online pertama.
+- icons/: ikon aplikasi.
+
+FITUR YANG DIPERTAHANKAN
+- Registrasi/login cabang dan penguncian perangkat.
+- Profil cabang, nomor WhatsApp, dan label perangkat.
+- Logo toko.
+- Tambah, cari, edit, dan hapus member.
+- Kartu member dengan 10 stempel dan catatan transaksi.
+- Riwayat poin per member.
+- Klaim gratis refill 30 ml dan arsip riwayat bonus.
+- Pengiriman informasi melalui WhatsApp.
+- Backup JSON, rekap CSV, pemulihan/penggabungan backup.
+- Pengingat backup 7 hari.
+- Navigasi, modal konfirmasi, dan panduan pemasangan.
+
+PEMBARUAN
+- Logo dapat diunggah dari galeri (maksimal 10 MB), diperkecil otomatis, lalu disimpan dalam data cabang.
+- Logo ditampilkan pada header, pratinjau profil, dan cap pada setiap stempel.
+- Kartu stempel yang sedang terbuka langsung diperbarui saat logo diganti/dihapus.
+- Logo ikut dalam backup JSON dan dapat dipulihkan.
+- Manifest, ikon PWA, dan Service Worker ditambahkan.
+
+CARA MEMASANG / MENJALANKAN
+PWA membutuhkan alamat HTTPS (contoh GitHub Pages) atau localhost.
+Jangan membuka index.html langsung dari file manager jika ingin memasang sebagai PWA.
+
+GitHub Pages:
+1. Buat repository GitHub baru.
+2. Upload seluruh isi folder paket ini (index.html, manifest.webmanifest, sw.js, dan folder icons).
+3. Buka Settings > Pages.
+4. Pada Build and deployment pilih Deploy from a branch.
+5. Pilih branch main dan folder /(root), lalu Save.
+6. Tunggu sampai URL GitHub Pages aktif.
+7. Buka URL tersebut dari Chrome Android, lalu pilih menu ⋮ > Install app / Tambahkan ke layar utama.
+
+PENTING TENTANG DATA
+- Data aplikasi tersimpan lokal di browser/perangkat dan terpisah per cabang/perangkat.
+- PWA tidak otomatis menyinkronkan data antar HP.
+- Jangan hapus data browser atau uninstall aplikasi sebelum membuat backup JSON.
+- Simpan backup secara berkala dan gunakan fitur pulihkan data jika pindah perangkat.
+- Offline penuh baru dapat diandalkan setelah aplikasi dan aset CDN berhasil dimuat setidaknya sekali saat online.
+- Login/perangkat pada aplikasi ini merupakan penguncian sisi perangkat/browser, bukan sistem keamanan server.

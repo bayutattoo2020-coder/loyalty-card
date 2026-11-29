@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CARIBBEAN LOYALTYCARD</title>
+
+    <!-- PWA & Mobile App Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Caribbean LoyaltyCard">
+    <meta name="theme-color" content="#0B1320">
+    <meta name="description" content="CARIBBEAN LOYALTYCARD - Sistem member dan kartu poin digital.">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#0B0D12',
+                            900: '#141821',
+                            800: '#1C222E',
+                            700: '#273040',
+                        },
+                        gold: {
+                            300: '#F3E5AB',
+                            400: '#E5C158',
+                            500: '#D4AF37',
+                            600: '#AA8C2C',
+                        },
+                        cream: '#F8F5EE',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html {
+            font-size: 16px;
+        }
+        @media (min-width: 768px) {
+            html {
+                font-size: 17px;
+            }
+        }
+        body {
+            background-color: #0B0D12;
+            color: #F8F5EE;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        .luxury-card {
+            background: linear-gradient(135deg, #1B212E 0%, #11151E 55%, #1E190C 100%);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .gold-gradient-btn {
+            background: linear-gradient(135deg, #E5C158 0%, #D4AF37 50%, #B59226 100%);
+            color: #0B0D12;
+        }
+        .gold-gradient-btn:active {
+            transform: scale(0.98);
+        }
+
+        @keyframes stampPop {
+            0% {
+                transform: scale(2.4) rotate(-25deg);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(0.88) rotate(6deg);
+                opacity: 1;
+            }
+            80% {
+                transform: scale(1.06) rotate(-3deg);
+            }
+            100% {
+                transform: scale(1) rotate(-4deg);
+                opacity: 1;
+            }
+        }
+
+        .stamp-active-anim {
+            animation: stampPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .stamp-seal {
+            border: 2.5px dashed rgba(212, 175, 55, 0.9);
+            box-shadow: 0 0 14px rgba(212, 175, 55, 0.28), inset 0 0 8px rgba(212, 175, 55, 0.22);
+            transform: rotate(-4deg);
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0D12;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #273040;
+            border-radius: 10px;
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        .drawer-slide-in {
+            animation: slideInLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- ===================================================================== -->
+    <!-- LAYAR LOGIN & AKTIVASI AKUN CABANG TERKUNCI PER PERANGKAT HP          -->
+    <!-- ===================================================================== -->
+    <div id="authScreen" class="min-h-screen flex flex-col justify-center px-4 sm:px-6 py-8 max-w-lg md:max-w-xl mx-auto w-full">
+        <div class="luxury-card rounded-3xl p-6 sm:p-8 space-y-6 relative overflow-hidden">
+            <div class="absolute -top-20 -right-20 w-48 h-48 bg-gold-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="text-center space-y-2.5">
+                <div class="w-20 h-20 rounded-full border-2 border-gold-500 bg-navy-900 flex items-center justify-center mx-auto shadow-lg text-gold-400">
+                    <i class="fa-solid fa-spray-can-sparkles text-3xl"></i>
+                </div>
+                <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-wider text-gold-400">CARIBBEAN LOYALTYCARD</h1>
+                <p class="text-sm text-cream/75">Sistem Member & Loyalty Terkunci Per Perangkat (10 Cabang)</p>
+            </div>
+
+            <!-- Badge Pelacakan Perangkat HP Otomatis -->
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-navy-950/90 border border-gold-500/30 space-y-2.5">
+                <div class="flex items-center justify-between gap-3 text-xs sm:text-sm">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 shrink-0">
+                            <i class="fa-solid fa-mobile-screen-button text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-cream/60 block text-xs">Perangkat HP Terlacak Otomatis:</span>
+                            <strong id="authDeviceSummary" class="text-cream truncate block text-sm">Mendeteksi HP...</strong>
+                        </div>
+                    </div>
+                    <span id="authDeviceIdBadge" class="px-2.5 py-1.5 rounded-lg bg-navy-800 border border-navy-700 font-mono text-xs text-gold-400 shrink-0">
+                        HP-...
+                    </span>
+                </div>
+                <div id="deviceBindingBanner" class="px-3 py-2 rounded-xl bg-emerald-950/60 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
+                    <i class="fa-solid fa-fingerprint shrink-0"></i>
+                    <span>Kunci Perangkat Aktif: HP ini akan mengunci 1 akun cabang permanen setelah login pertama.</span>
+                </div>
+            </div>
+
+            <!-- Toggle Tab: Masuk Cabang vs Daftar & Kunci Cabang -->
+            <div id="authTabSwitch" class="grid grid-cols-2 p-1.5 rounded-2xl bg-navy-950 border border-navy-800 gap-1">
+                <button type="button" id="authTabLogin" onclick="switchAuthMode('login')" class="py-3 rounded-xl text-cream/70 hover:text-cream font-semibold text-sm transition">
+                    Masuk Cabang
+                </button>
+                <button type="button" id="authTabRegister" onclick="switchAuthMode('register')" class="py-3 rounded-xl gold-gradient-btn font-bold text-sm transition">
+                    Daftar & Kunci HP
+                </button>
+            </div>
+
+            <!-- FORM 1: LOGIN CABANG TERDAFTAR DI HP INI -->
+            <form id="loginForm" onsubmit="handleBranchLogin(event)" class="hidden space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-cream/90 mb-1.5">Teks Cabang *</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-store absolute left-4 top-1/2 -translate-y-1/2 text-gold-400/75 text-sm"></i>
+                        <input type="text" id="loginBranchName" required placeholder="Masukkan teks cabang terdaftar di HP ini..."
+                            class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:outline-none text-base text-cream">
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-sm font-semibold text-cream/90">Password Permanen Aplikasi *</label>
+                        <span class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-lock"></i> Terisi & Terkunci Otomatis
+                        </span>
+                    </div>
+                    <div class="relative">
+                        <i class="fa-solid fa-key absolute left-4 top-1/2 -translate-y-1/2 text-gold-400 text-sm"></i>
+                        <input type="password" id="loginBranchPassword" value="caribbean1234" readonly
+                            class="w-full pl-11 pr-11 py-3.5 rounded-xl bg-navy-950/80 border border-gold-500/40 text-base text-gold-300 font-mono tracking-wider cursor-not-allowed select-none">
+                        <button type="button" onclick="togglePasswordVisibility('loginBranchPassword', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 text-cream/60 hover:text-cream" title="Lihat/Sembunyikan Password">
+                            <i class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-4 rounded-xl gold-gradient-btn font-bold text-base shadow-lg mt-1 flex items-center justify-center gap-2.5">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Masuk ke Cabang Terkunci</span>
+                </button>
+
+                <div id="savedBranchesBox" class="hidden pt-3.5 border-t border-navy-800 space-y-2.5">
+                    <span class="text-xs text-cream/70 flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                        <span>Akun Cabang Terkunci di HP Ini (Ketuk untuk masuk):</span>
+                    </span>
+                    <div id="savedBranchesList" class="flex flex-wrap gap-2"></div>
+                </div>
+            </form>
+
+            <!-- FORM 2: DAFTAR & KUNCI AKUN CABANG DI HP INI -->
+            <form id="registerForm" onsubmit="handleBranchRegister(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-cream/90 mb-1.5">Masukkan Teks Cabang *</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-store absolute left-4 top-1/2 -translate-y-1/2 text-gold-400/75 text-sm"></i>
+                        <input type="text" id="regBranchName" required placeholder="Contoh: Cabang 1"
+                            class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:outline-none text-base text-cream">
+                    </div>
+                    <!-- Preset Cepat 10 Cabang (Simulasi/Uji Alur Kunci 1 Akun Cabang per HP) -->
+                    <div class="mt-2.5 space-y-1.5">
+                        <span class="text-[11px] text-cream/60 block">Simulasi / Uji Cepat Nama Cabang (1–10 Cabang):</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="fillPresetBranch('Cabang 1')" class="px-2.5 py-1 rounded-lg bg-navy-950 hover:bg-navy-800 border border-gold-500/35 text-[11px] font-semibold text-gold-300 transition">Cabang 1</button>
+                            <button type="button" onclick="fillPresetBranch('Cabang 2')" class="px-2.5 py-1 rounded-lg bg-navy-950 hover:bg-navy-800 border border-navy-700 hover:border-gold-500/35 text-[11px] text-cream/75 hover:text-gold-300 transition">Cabang 2</button>
+                            <button type="button" onclick="fillPresetBranch('Cabang 3')" class="px-2.5 py-1 rounded-lg bg-navy-950 hover:bg-navy-800 border border-navy-700 hover:border-gold-500/35 text-[11px] text-cream/75 hover:text-gold-300 transition">Cabang 3</button>
+                            <button type="button" onclick="fillPresetBranch('Cabang 4')" class="px-2.5 py-1 rounded-lg bg-navy-950 hover:bg-navy-800 border border-navy-700 hover:border-gold-500/35 text-[11px] text-cream/75 hover:text-gold-300 transition">Cabang 4</button>
+                            <button type="button" onclick="fillPresetBranch('Cabang 5')" class="px-2.5 py-1 rounded-lg bg-navy-950 hover:bg-navy-800 border border-navy-700 hover:border-gold-500/35 text-[11px] text-cream/75 hover:text-gold-300 transition">Cabang 5</button>
+                            <button type="button" onclick="fillPresetBranch('Cabang 6')" class="px-2.5 py-1 rounded-lg bg-navy-950 hover:bg-navy-800 border border-navy-700 hover:border-gold-500/35 text-[11px] text-cream/75 hover:text-gold-300 transition">Cabang 6</button>
+                            <button type="button" onclick="fillPresetBranch('Cabang 7')" class="px-2.5 py-1 rounded-lg bg-navy-950 hover:bg-navy-800 border border-navy-700 hover:border-gold-500/35 text-[11px] text-cream/75 hover:text-gold-300 transition">Cabang 7</button>
+                            <button type="button" onclick="fillPresetBranch('Cabang 8')" class="px-2.5 py-1 rounded-lg bg-navy-950 hover:bg-navy-800 border border-navy-700 hover:border-gold-500/35 text-[11px] text-cream/75 hover:text-gold-300 transition">Cabang 8</button>
+                            <button type="button" onclick="fillPresetBranch('Cabang 9')" class="px-2.5 py-1 rounded-lg bg-navy-950 hover:bg-navy-800 border border-navy-700 hover:border-gold-500/35 text-[11px] text-cream/75 hover:text-gold-300 transition">Cabang 9</button>
+                            <button type="button" onclick="fillPresetBranch('Cabang 10')" class="px-2.5 py-1 rounded-lg bg-navy-950 hover:bg-navy-800 border border-navy-700 hover:border-gold-500/35 text-[11px] text-cream/75 hover:text-gold-300 transition">Cabang 10</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-sm font-semibold text-cream/90">Password Otomatis (Permanen) *</label>
+                        <span class="text-[11px] text-gold-400 font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-lock"></i> Dikunci Sistem
+                        </span>
+                    </div>
+                    <div class="relative">
+                        <i class="fa-solid fa-key absolute left-4 top-1/2 -translate-y-1/2 text-gold-400 text-sm"></i>
+                        <input type="password" id="regBranchPassword" value="caribbean1234" readonly
+                            class="w-full pl-11 pr-11 py-3.5 rounded-xl bg-navy-950/80 border border-gold-500/40 text-base text-gold-300 font-mono tracking-wider cursor-not-allowed select-none">
+                        <button type="button" onclick="togglePasswordVisibility('regBranchPassword', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 text-cream/60 hover:text-cream" title="Lihat/Sembunyikan Password">
+                            <i class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-cream/55 mt-1">Password standar cabang dikunci permanen di aplikasi ini (<code class="text-gold-300">caribbean1234</code>).</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-cream/90 mb-1.5">No. WhatsApp Cabang / Owner (Untuk Laporan & Backup)</label>
+                    <input type="tel" id="regBranchWa" placeholder="Contoh: 081234567890"
+                        class="w-full px-4 py-3.5 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:outline-none text-base text-cream">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-cream/90 mb-1.5">Label HP Toko Ini (Opsional)</label>
+                    <input type="text" id="regDeviceLabel" placeholder="Contoh: HP Kasir Cabang 1"
+                        class="w-full px-4 py-3.5 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:outline-none text-base text-cream">
+                </div>
+
+                <button type="submit" class="w-full py-4 rounded-xl gold-gradient-btn font-bold text-base shadow-lg flex items-center justify-center gap-2.5">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Kunci & Login Pertama di HP Ini</span>
+                </button>
+            </form>
+
+            <p class="text-xs text-center text-cream/60 leading-relaxed">
+                <i class="fa-solid fa-shield-halved text-gold-400 mr-1"></i>
+                Seluruh database disimpan secara lokal di memori HP ini dan <strong>terkunci eksklusif pada ID perangkat ini</strong> (1 akun cabang per HP, maksimal 10 cabang terpisah).
+            </p>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- AREA APLIKASI UTAMA                                                   -->
+    <!-- ===================================================================== -->
+    <div id="mainAppShell" class="hidden flex-1 flex flex-col">
+
+        <!-- HEADER TOKO & IDENTITAS CABANG -->
+        <header class="sticky top-0 z-30 bg-navy-900/95 backdrop-blur-md border-b border-gold-500/25 px-4 sm:px-6 py-3.5 shadow-lg">
+            <div class="max-w-xl md:max-w-2xl mx-auto flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div onclick="switchTab('account')" class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-gold-500 bg-navy-800 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer shadow-md group" title="Klik untuk atur akun cabang & logo">
+                        <img id="headerLogoImg" src="" alt="Logo Toko" class="w-full h-full object-cover hidden">
+                        <div id="headerLogoFallback" class="flex flex-col items-center justify-center text-gold-400">
+                            <i class="fa-solid fa-spray-can-sparkles text-xl sm:text-2xl"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <i class="fa-solid fa-camera text-sm text-white"></i>
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="font-serif text-base sm:text-xl font-bold tracking-wider text-gold-400 truncate">CARIBBEAN LOYALTYCARD</h1>
+                        <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                            <span id="headerBranchBadge" class="px-2.5 py-0.5 rounded-md bg-gold-500/15 border border-gold-500/35 text-xs font-bold text-gold-300 truncate max-w-[160px] sm:max-w-[210px]">
+                                Cabang
+                            </span>
+                            <span id="headerDeviceBadge" class="px-2 py-0.5 rounded-md bg-emerald-950/80 border border-emerald-500/35 font-mono text-[11px] text-emerald-300 truncate max-w-[140px] sm:max-w-[190px]" title="HP Terkunci Permanen">
+                                <i class="fa-solid fa-lock text-[9px] mr-1"></i>HP-...
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="openModal('addMemberModal')" class="px-4 py-3 rounded-xl gold-gradient-btn font-bold text-xs sm:text-sm shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus text-sm"></i>
+                        <span>+ Member</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- KONTEN UTAMA -->
+        <main class="flex-1 w-full max-w-xl md:max-w-2xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+
+            <!-- BANNER PENGINGAT BACKUP BERKALA OTOMATIS (TIAP 7 HARI) -->
+            <div id="sevenDayBackupBanner" class="hidden rounded-2xl bg-gradient-to-r from-amber-950/95 via-navy-900 to-navy-900 border border-amber-400/60 p-4 shadow-lg space-y-3">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 shrink-0 mt-0.5">
+                        <i class="fa-solid fa-clock-rotate-left text-base"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Pengingat Backup Berkala (7 Hari)</span>
+                            <span id="bannerDaysElapsedBadge" class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 text-[11px] font-bold">7+ Hari</span>
+                        </div>
+                        <p id="bannerBackupMessage" class="text-xs sm:text-sm text-cream/85 mt-1 leading-relaxed">
+                            Sudah waktunya mengamankan data lokal cabang ini agar seluruh poin & member tetap aman.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="runScheduledBackupNow()" class="flex-1 py-2.5 px-3.5 rounded-xl gold-gradient-btn font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Backup Otomatis Sekarang (.JSON)</span>
+                    </button>
+                    <button type="button" onclick="shareBackupToOwner()" class="py-2.5 px-3.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-navy-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>Kirim WA</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- TAB 1: KARTU MEMBER & DAFTAR MEMBER                           -->
+            <!-- ============================================================= -->
+            <div id="tab-card" class="space-y-5">
+                <div class="rounded-2xl bg-gradient-to-r from-gold-500/15 via-gold-500/10 to-transparent border border-gold-500/30 p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-gold-500/20 border border-gold-400/40 flex items-center justify-center shrink-0 text-gold-400">
+                        <i class="fa-solid fa-gift text-lg"></i>
+                    </div>
+                    <div class="text-xs sm:text-sm leading-relaxed">
+                        <span class="font-bold text-gold-400 uppercase tracking-wide block text-xs sm:text-sm">Skema Member Digital</span>
+                        <span class="text-cream/90">Kumpulkan <strong>10 Poin</strong> = <strong>Gratis Refill 30ml</strong> <span class="text-cream/65 italic">(belum termasuk botol)</span>.</span>
+                    </div>
+                </div>
+
+                <!-- KARTU MEMBER AKTIF -->
+                <section id="activeCardSection" class="hidden space-y-4">
+                    <div class="luxury-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+                        <div class="absolute -top-16 -right-16 w-44 h-44 bg-gold-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="absolute -bottom-16 -left-16 w-44 h-44 bg-gold-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                        <div class="flex items-start justify-between gap-3 pb-4 border-b border-gold-500/20">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-md bg-gold-500/20 border border-gold-500/40 text-xs font-bold tracking-widest text-gold-400 uppercase">VIP Member</span>
+                                    <span class="text-xs text-cream/55" id="cardJoinDate">Sejak: -</span>
+                                </div>
+                                <h2 id="cardMemberName" class="font-serif text-2xl sm:text-3xl font-bold text-cream mt-1.5 tracking-wide truncate">Nama Member</h2>
+                                <p class="text-sm text-gold-300/95 flex items-center gap-2 mt-1">
+                                    <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+                                    <span id="cardMemberPhone">08123456789</span>
+                                </p>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button onclick="openEditMemberModal()" class="p-3 rounded-xl bg-navy-800/90 border border-gold-500/25 text-cream/85 hover:text-gold-400 transition" title="Edit Data Member">
+                                    <i class="fa-solid fa-pen text-sm"></i>
+                                </button>
+                                <button onclick="closeActiveCard()" class="p-3 rounded-xl bg-navy-800/90 border border-gold-500/25 text-cream/85 hover:text-rose-400 transition" title="Tutup Kartu">
+                                    <i class="fa-solid fa-xmark text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between mt-4 mb-3">
+                            <div>
+                                <span class="text-sm text-cream/85 font-semibold block">Ketuk Angka Stempel (1–10):</span>
+                                <span class="text-xs text-gold-400/90 italic">*Bisa langsung pencet angka & isi catatan opsional</span>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span id="cardPointsBadge" class="text-3xl sm:text-4xl font-serif font-bold text-gold-400">0</span>
+                                <span class="text-base text-cream/55 font-semibold">/ 10</span>
+                            </div>
+                        </div>
+
+                        <!-- GRID 10 KOTAK STEMPEL INTERAKTIF -->
+                        <div id="stampGrid" class="grid grid-cols-5 gap-2.5 sm:gap-3.5 my-3.5"></div>
+
+                        <div class="flex items-center justify-between mt-3.5 pt-3.5 border-t border-gold-500/15 text-xs sm:text-sm">
+                            <span class="text-cream/75">Total Bonus Diklaim: <strong id="cardMemberClaims" class="text-emerald-400">0x</strong></span>
+                            <button onclick="promptResetPoints()" class="px-2.5 py-1 rounded-lg text-cream/60 hover:text-rose-400 hover:bg-rose-950/30 underline transition">
+                                Reset Poin ke 0
+                            </button>
+                        </div>
+
+                        <!-- PANEL REWARD PENUH (10 POIN) -->
+                        <div id="rewardReadyBox" class="hidden mt-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-950/95 to-navy-900 border border-emerald-400/50 shadow-lg space-y-3.5">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-emerald-400 shrink-0 animate-bounce">
+                                    <i class="fa-solid fa-award text-2xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-emerald-300 text-sm sm:text-base">Siap Klaim Gratis Refill 30ml!</h4>
+                                    <p class="text-xs sm:text-sm text-cream/80">10 Poin terkumpul (belum termasuk botol). Catat aroma/detail klaim lalu reset poin.</p>
+                                </div>
+                            </div>
+                            <button onclick="openClaimRewardModal()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-gift"></i>
+                                <span>Klaim Gratis 30ml & Catat Bonus</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button onclick="sendWhatsAppUpdate()" class="w-full py-4 px-5 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] active:scale-[0.99] text-navy-950 font-bold text-sm sm:text-base shadow-lg shadow-emerald-950/50 transition flex items-center justify-center gap-2.5">
+                        <i class="fa-brands fa-whatsapp text-2xl"></i>
+                        <span>Kirim Info Poin & Catatan ke WA Member</span>
+                    </button>
+
+                    <!-- RIWAYAT & CATATAN POIN MEMBER INI -->
+                    <div class="rounded-2xl bg-navy-900 border border-navy-800 p-4 sm:p-5 space-y-3">
+                        <div class="flex items-center justify-between border-b border-navy-800 pb-2.5">
+                            <h3 class="font-serif text-base font-bold text-gold-400 flex items-center gap-2">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                <span>Catatan & Riwayat Poin Member</span>
+                            </h3>
+                            <span id="memberPointLogsCount" class="text-xs text-cream/55">0 catatan</span>
+                        </div>
+                        <div id="memberPointLogsList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+                    </div>
+                </section>
+
+                <!-- DAFTAR MEMBER CABANG -->
+                <section class="space-y-3.5 pt-1">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div>
+                            <h2 class="font-serif text-xl font-bold text-gold-400">Daftar Member Cabang</h2>
+                            <p class="text-xs sm:text-sm text-cream/65">Ketuk nama member untuk membuka kartu stempel</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs sm:text-sm">
+                            <span class="px-3 py-1.5 rounded-xl bg-navy-900 border border-navy-800 text-gold-400 font-bold">
+                                <span id="totalMembersCount">0</span> Member
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl bg-navy-900 border border-navy-800 text-emerald-400 font-bold">
+                                <span id="totalClaimsCount">0x</span> Bonus
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-cream/45 text-sm"></i>
+                        <input type="text" id="searchInput" oninput="renderMemberList()" placeholder="Cari nama atau nomor WA member..."
+                            class="w-full pl-11 pr-10 py-3.5 rounded-xl bg-navy-900 border border-navy-700 focus:border-gold-500 focus:outline-none text-sm sm:text-base text-cream placeholder-cream/45 transition">
+                        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-cream/45 hover:text-cream">
+                            <i class="fa-solid fa-circle-xmark text-base"></i>
+                        </button>
+                    </div>
+
+                    <div id="memberListContainer" class="space-y-3"></div>
+                </section>
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- TAB 2: RIWAYAT BONUS (ARSIP PERMANEN KLAIM GRATIS 30ML)       -->
+            <!-- ============================================================= -->
+            <div id="tab-bonus" class="hidden space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h2 class="font-serif text-xl sm:text-2xl font-bold text-gold-400">Riwayat Klaim Bonus 30ml</h2>
+                        <p class="text-xs sm:text-sm text-cream/65">Arsip permanen penerima gratis refill 30ml di cabang ini</p>
+                    </div>
+                    <span id="bonusArchiveTotalBadge" class="px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs sm:text-sm font-bold shrink-0">
+                        0 Klaim
+                    </span>
+                </div>
+
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-cream/45 text-sm"></i>
+                    <input type="text" id="bonusSearchInput" oninput="renderBonusHistory()" placeholder="Cari nama member, WA, atau catatan klaim..."
+                        class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-navy-900 border border-navy-700 focus:border-gold-500 focus:outline-none text-sm sm:text-base text-cream placeholder-cream/45 transition">
+                </div>
+
+                <div id="bonusHistoryContainer" class="space-y-3"></div>
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- TAB 3: AKUN CABANG, KUNCI PERANGKAT HP & BACKUP BERKALA       -->
+            <!-- ============================================================= -->
+            <div id="tab-account" class="hidden space-y-5">
+                <div>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-gold-400">Akun Cabang, Kunci HP & Backup</h2>
+                    <p class="text-xs sm:text-sm text-cream/65">Pelacakan perangkat permanen, keamanan akun & backup otomatis 7 hari</p>
+                </div>
+
+                <!-- KARTU PELACAKAN & PENGUNCIAN PERANGKAT HP -->
+                <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-navy-900 to-navy-950 border border-emerald-500/40 space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-navy-800 pb-3">
+                        <div class="flex items-center gap-2 text-emerald-400 font-bold text-xs sm:text-sm uppercase tracking-wider">
+                            <i class="fa-solid fa-fingerprint"></i>
+                            <span>Pelacakan & Kunci HP Permanen</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+                            <i class="fa-solid fa-lock mr-1"></i>Terkunci di HP Ini
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-navy-950 border border-navy-800">
+                            <span class="text-xs text-cream/55 block">ID Unik Perangkat Terkunci</span>
+                            <strong id="accDeviceId" class="font-mono text-gold-400 text-xs sm:text-sm">HP-...</strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-navy-950 border border-navy-800">
+                            <span class="text-xs text-cream/55 block">Tipe HP Terlacak</span>
+                            <strong id="accDeviceType" class="text-cream text-xs sm:text-sm truncate block">-</strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-navy-950 border border-navy-800">
+                            <span class="text-xs text-cream/55 block">Terdaftar & Dikunci Sejak</span>
+                            <strong id="accBoundAt" class="text-cream/90 text-xs">-</strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-navy-950 border border-navy-800">
+                            <span class="text-xs text-cream/55 block">Login Terakhir / Total Sesi</span>
+                            <strong id="accLoginStats" class="text-emerald-400 text-xs">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/25 text-xs text-emerald-200/90 leading-relaxed">
+                        <i class="fa-solid fa-shield-check mr-1 text-emerald-400"></i>
+                        HP ini telah terkunci permanen untuk 1 akun cabang setelah login pertama dan tersimpan 100% di memori lokal HP ini. Data akun antar cabang (hingga 10 cabang) terpisah di masing-masing HP.
+                    </div>
+
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-cream/85 mb-1.5">Label Khusus Perangkat Ini (Opsional)</label>
+                        <input type="text" id="deviceLabelInput" placeholder="Contoh: HP Toko Cabang 1"
+                            class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:outline-none text-sm text-cream">
+                    </div>
+                </div>
+
+                <!-- IDENTITAS CABANG, LOGO & PASSWORD PERMANEN -->
+                <div class="p-4 sm:p-5 rounded-3xl bg-navy-900 border border-gold-500/30 space-y-4">
+                    <div class="flex items-center gap-2 text-gold-400 font-bold text-xs sm:text-sm uppercase tracking-wider border-b border-navy-800 pb-3">
+                        <i class="fa-solid fa-store"></i>
+                        <span>Profil Cabang & Kunci Password</span>
+                    </div>
+
+                    <div class="flex items-center gap-4 bg-navy-950 p-4 rounded-2xl border border-navy-800">
+                        <div class="w-20 h-20 rounded-full border-2 border-gold-500 bg-navy-900 flex items-center justify-center overflow-hidden shrink-0">
+                            <img id="settingsLogoPreview" src="" alt="Preview Logo" class="w-full h-full object-cover hidden">
+                            <i id="settingsLogoFallback" class="fa-solid fa-spray-can-sparkles text-3xl text-gold-400"></i>
+                        </div>
+                        <div class="flex-1 space-y-2.5">
+                            <p class="text-xs text-cream/80 leading-relaxed">Logo toko otomatis tampil di header & menjadi cap stempel digital.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <label class="cursor-pointer px-3.5 py-2 rounded-xl gold-gradient-btn font-bold text-xs sm:text-sm inline-flex items-center gap-1.5">
+                                    <i class="fa-solid fa-upload"></i>
+                                    <span>Upload Logo</span>
+                                    <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                                </label>
+                                <button type="button" onclick="removeStoreLogo()" class="px-3 py-2 rounded-xl bg-navy-800 text-cream/70 hover:text-rose-400 text-xs sm:text-sm">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-cream/85 mb-1.5">Teks Cabang Terdaftar</label>
+                        <input type="text" id="branchNameInput" readonly
+                            class="w-full px-4 py-3.5 rounded-xl bg-navy-950/70 border border-navy-800 text-sm sm:text-base text-gold-300 font-semibold cursor-not-allowed">
+                        <p class="text-xs text-cream/55 mt-1">Teks cabang terkunci permanen pada HP ini.</p>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs sm:text-sm font-semibold text-cream/85">Password Aplikasi (Permanen)</label>
+                            <span class="text-[11px] text-emerald-400 font-semibold"><i class="fa-solid fa-lock mr-1"></i>Terkunci Sistem</span>
+                        </div>
+                        <div class="relative">
+                            <input type="password" id="lockedPermanentPasswordDisplay" value="caribbean1234" readonly
+                                class="w-full px-4 pr-11 py-3.5 rounded-xl bg-navy-950/70 border border-gold-500/35 text-sm sm:text-base text-gold-300 font-mono cursor-not-allowed">
+                            <button type="button" onclick="togglePasswordVisibility('lockedPermanentPasswordDisplay', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 text-cream/60 hover:text-cream">
+                                <i class="fa-regular fa-eye text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-cream/85 mb-1.5">Nomor WhatsApp Cabang / Owner</label>
+                        <input type="tel" id="storeWaInput" placeholder="Contoh: 081234567890"
+                            class="w-full px-4 py-3.5 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:outline-none text-sm sm:text-base text-cream">
+                    </div>
+
+                    <button onclick="saveStoreSettings()" class="w-full py-3.5 rounded-xl gold-gradient-btn font-bold text-sm sm:text-base shadow-md">
+                        Simpan Pengaturan Cabang
+                    </button>
+                </div>
+
+                <!-- BACKUP BERKALA OTOMATIS (SIKLUS 7 HARI) & RESTORE DATA -->
+                <div class="p-4 sm:p-5 rounded-3xl bg-navy-900 border border-gold-500/35 space-y-4">
+                    <div class="flex items-center justify-between border-b border-navy-800 pb-3 gap-2">
+                        <div class="flex items-center gap-2 text-gold-400 font-bold text-xs sm:text-sm uppercase tracking-wider">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Backup Berkala Otomatis (7 Hari)</span>
+                        </div>
+                        <span id="backupCycleStatusBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold shrink-0">
+                            Aktif
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-navy-950 border border-navy-800">
+                            <span class="text-xs text-cream/55 block">Backup Terakhir</span>
+                            <strong id="lastBackupLabel" class="text-cream text-xs">Belum pernah backup</strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-navy-950 border border-navy-800">
+                            <span class="text-xs text-cream/55 block">Jadwal Backup Berikutnya</span>
+                            <strong id="nextBackupLabel" class="text-gold-300 text-xs">Otomatis 7 Hari</strong>
+                        </div>
+                    </div>
+
+                    <button onclick="shareBackupToOwner()" class="w-full py-4 px-4 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-navy-950 font-bold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2.5 transition">
+                        <i class="fa-brands fa-whatsapp text-xl"></i>
+                        <span>Backup & Kirim Laporan ke WA Owner</span>
+                    </button>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="exportDataJSON(true)" class="py-3.5 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/35 text-cream text-xs sm:text-sm font-semibold flex flex-col items-center justify-center gap-1.5 text-center">
+                            <i class="fa-solid fa-file-code text-gold-400 text-lg"></i>
+                            <span>Download Backup (.JSON)</span>
+                        </button>
+                        <button onclick="exportDataCSV()" class="py-3.5 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-emerald-500/35 text-cream text-xs sm:text-sm font-semibold flex flex-col items-center justify-center gap-1.5 text-center">
+                            <i class="fa-solid fa-file-excel text-emerald-400 text-lg"></i>
+                            <span>Rekap Excel (.CSV)</span>
+                        </button>
+                    </div>
+
+                    <div class="pt-2 border-t border-navy-800">
+                        <label class="cursor-pointer w-full py-3.5 px-4 rounded-xl bg-navy-950 hover:bg-navy-800 border border-dashed border-gold-500/40 text-gold-300 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-file-import"></i>
+                            <span>Pulihkan / Gabungkan Data dari File (.JSON)</span>
+                            <input type="file" accept=".json" onchange="handleImportFileSelect(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- TOMBOL LOGOUT AMAN -->
+                <div class="p-4 sm:p-5 rounded-3xl bg-rose-950/25 border border-rose-500/30 space-y-3">
+                    <p class="text-xs sm:text-sm text-cream/80 leading-relaxed">
+                        <i class="fa-solid fa-circle-info text-gold-400 mr-1"></i>
+                        Keluar dari sesi login cabang saat ini. Seluruh data member, poin, riwayat bonus, dan kunci perangkat <strong>tetap tersimpan permanen</strong> di HP ini.
+                    </p>
+                    <button onclick="promptBranchLogout()" class="w-full py-3.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/50 text-rose-300 font-bold text-sm flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Logout / Keluar Akun Cabang</span>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- TOMBOL MENU GARIS 3 (☰) DI POJOK KIRI BAWAH -->
+        <button onclick="toggleLeftDrawer(true)" aria-label="Buka Menu Navigasi"
+            class="fixed bottom-5 left-5 z-40 w-16 h-16 rounded-2xl gold-gradient-btn shadow-2xl shadow-black/80 border border-gold-300/60 flex flex-col items-center justify-center gap-1.5 active:scale-95 transition">
+            <span class="w-7 h-0.5 bg-navy-950 rounded-full block"></span>
+            <span class="w-7 h-0.5 bg-navy-950 rounded-full block"></span>
+            <span class="w-7 h-0.5 bg-navy-950 rounded-full block"></span>
+        </button>
+
+        <!-- DRAWER MENU SAMPING KIRI -->
+        <div id="leftNavDrawer" class="fixed inset-0 z-50 hidden">
+            <div onclick="toggleLeftDrawer(false)" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+
+            <aside class="relative w-[84%] max-w-xs sm:max-w-sm h-full bg-navy-900 border-r border-gold-500/35 flex flex-col justify-between p-5 sm:p-6 shadow-2xl drawer-slide-in">
+                <div class="space-y-5">
+                    <div class="flex items-start justify-between gap-2 pb-4 border-b border-gold-500/20">
+                        <div class="min-w-0">
+                            <span class="text-xs font-bold uppercase tracking-widest text-gold-400 block">Caribbean LoyaltyCard</span>
+                            <h3 id="drawerBranchName" class="font-serif text-xl font-bold text-cream truncate mt-0.5">Cabang</h3>
+                            <p id="drawerDeviceInfo" class="text-xs text-emerald-300/90 truncate mt-0.5">HP-...</p>
+                        </div>
+                        <button onclick="toggleLeftDrawer(false)" class="p-2.5 rounded-xl bg-navy-800 text-cream/75 hover:text-cream">
+                            <i class="fa-solid fa-xmark text-base"></i>
+                        </button>
+                    </div>
+
+                    <nav class="space-y-2.5">
+                        <button onclick="navigateFromDrawer('card')" id="drawer-btn-card" class="drawer-nav-item w-full p-4 rounded-2xl bg-gold-500/15 border border-gold-500/40 text-gold-300 font-bold text-sm sm:text-base flex items-center gap-3 text-left transition">
+                            <i class="fa-solid fa-stamp w-5 text-center text-base"></i>
+                            <span>Kartu Poin & Member</span>
+                        </button>
+
+                        <button onclick="navigateFromDrawer('bonus')" id="drawer-btn-bonus" class="drawer-nav-item w-full p-4 rounded-2xl bg-navy-950/60 border border-transparent hover:border-gold-500/30 text-cream/85 font-semibold text-sm sm:text-base flex items-center justify-between text-left transition">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-award w-5 text-center text-base text-emerald-400"></i>
+                                <span>Riwayat Bonus 30ml</span>
+                            </span>
+                            <span id="drawerBonusCountBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">0</span>
+                        </button>
+
+                        <button onclick="navigateFromDrawer('account')" id="drawer-btn-account" class="drawer-nav-item w-full p-4 rounded-2xl bg-navy-950/60 border border-transparent hover:border-gold-500/30 text-cream/85 font-semibold text-sm sm:text-base flex items-center justify-between text-left transition">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-shield-halved w-5 text-center text-base text-gold-400"></i>
+                                <span>Kunci HP & Backup 7 Hari</span>
+                            </span>
+                            <span id="drawerBackupDueDot" class="hidden w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+                        </button>
+
+                        <button onclick="toggleLeftDrawer(false); openModal('installModal');" class="w-full p-4 rounded-2xl bg-navy-950/60 border border-transparent hover:border-gold-500/30 text-cream/85 font-semibold text-sm sm:text-base flex items-center gap-3 text-left transition">
+                            <i class="fa-solid fa-mobile-screen-button w-5 text-center text-base text-sky-400"></i>
+                            <span>Panduan Pasang di HP</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <div class="pt-4 border-t border-navy-800 space-y-3">
+                    <div class="px-3.5 py-2.5 rounded-xl bg-navy-950 border border-emerald-500/25 text-xs text-emerald-300/90 flex items-center gap-2">
+                        <i class="fa-solid fa-lock text-emerald-400"></i>
+                        <span>Akun terkunci permanen di HP ini</span>
+                    </div>
+                    <button onclick="toggleLeftDrawer(false); promptBranchLogout();" class="w-full py-3.5 px-4 rounded-2xl bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-300 font-bold text-sm flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Logout Akun Cabang</span>
+                    </button>
+                </div>
+            </aside>
+        </div>
+
+    </div>
+
+    <!-- MODAL 1: STEMPEL POIN + CATATAN OPSIONAL -->
+    <div id="stampNoteModal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-navy-900 border border-gold-500/40 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-gold-500/20 pb-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-gold-400">Update Poin Stempel</span>
+                    <h3 id="stampModalTitle" class="font-serif text-xl font-bold text-cream">Atur ke 5 / 10 Poin</h3>
+                </div>
+                <button onclick="closeModal('stampNoteModal')" class="text-cream/60 hover:text-cream p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="confirmStampWithNote(event)" class="space-y-4">
+                <div class="p-3 rounded-xl bg-navy-950 border border-navy-800 flex items-center justify-between text-xs">
+                    <span class="text-cream/70">Perubahan Poin:</span>
+                    <span id="stampModalDiffBadge" class="font-bold text-gold-400">4 → 5 Poin (+1)</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-cream/85 mb-1.5">
+                        Catatan Transaksi / Pembelian <span class="text-cream/50 font-normal">(Opsional)</span>
+                    </label>
+                    <textarea id="stampNoteInput" rows="2" placeholder="Contoh: Beli Baccarat 50ml, Vanilla 30ml / Transaksi Rp 150.000..."
+                        class="w-full px-4 py-2.5 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:outline-none text-sm text-cream placeholder-cream/35"></textarea>
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeModal('stampNoteModal')" class="flex-1 py-3 rounded-xl bg-navy-800 text-cream/80 font-semibold text-sm">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl gold-gradient-btn font-bold text-sm shadow-lg">
+                        <i class="fa-solid fa-stamp mr-1"></i> Simpan Stempel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: TAMBAH MEMBER BARU -->
+    <div id="addMemberModal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-navy-900 border border-gold-500/40 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-gold-500/20 pb-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-gold-400">Registrasi Member</span>
+                    <h3 class="font-serif text-xl font-bold text-cream">Tambah Member Baru</h3>
+                </div>
+                <button onclick="closeModal('addMemberModal')" class="text-cream/60 hover:text-cream p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAddMember(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-cream/85 mb-1">Nama Lengkap Member *</label>
+                    <input type="text" id="newMemberName" required placeholder="Contoh: Kak Rina"
+                        class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:outline-none text-sm text-cream">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-cream/85 mb-1">Nomor WhatsApp Member *</label>
+                    <input type="tel" id="newMemberPhone" required placeholder="Contoh: 081234567890"
+                        class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:outline-none text-sm text-cream">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-cream/85 mb-1">Poin Awal (0–10)</label>
+                    <input type="number" id="newMemberInitialPoints" min="0" max="10" value="1"
+                        class="w-full px-4 py-2.5 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:outline-none text-sm text-cream">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-cream/85 mb-1">Catatan Awal <span class="text-cream/45 font-normal">(Opsional)</span></label>
+                    <input type="text" id="newMemberNote" placeholder="Contoh: Suka aroma manis / vanilla..."
+                        class="w-full px-4 py-2.5 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:outline-none text-sm text-cream">
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('addMemberModal')" class="flex-1 py-3 rounded-xl bg-navy-800 text-cream/80 font-semibold text-sm">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl gold-gradient-btn font-bold text-sm shadow-lg">Simpan Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: EDIT / HAPUS MEMBER -->
+    <div id="editMemberModal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-navy-900 border border-gold-500/40 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-gold-500/20 pb-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-gold-400">Kelola Member</span>
+                    <h3 class="font-serif text-xl font-bold text-cream">Edit Data Member</h3>
+                </div>
+                <button onclick="closeModal('editMemberModal')" class="text-cream/60 hover:text-cream p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleEditMember(event)" class="space-y-3.5">
+                <input type="hidden" id="editMemberId">
+                <div>
+                    <label class="block text-xs font-semibold text-cream/85 mb-1">Nama Lengkap Member *</label>
+                    <input type="text" id="editMemberName" required
+                        class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:outline-none text-sm text-cream">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-cream/85 mb-1">Nomor WhatsApp Member *</label>
+                    <input type="tel" id="editMemberPhone" required
+                        class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:outline-none text-sm text-cream">
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-2">
+                    <button type="button" onclick="deleteCurrentMember()" class="px-4 py-3 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-300 font-semibold text-xs">
+                        <i class="fa-solid fa-trash mr-1"></i> Hapus
+                    </button>
+                    <div class="flex gap-2 flex-1 justify-end">
+                        <button type="button" onclick="closeModal('editMemberModal')" class="px-4 py-3 rounded-xl bg-navy-800 text-cream/80 font-semibold text-sm">Batal</button>
+                        <button type="submit" class="px-5 py-3 rounded-xl gold-gradient-btn font-bold text-sm shadow-lg">Simpan</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: KLAIM BONUS GRATIS 30ML -->
+    <div id="claimRewardModal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-navy-900 border border-emerald-400/50 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-emerald-500/20 pb-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Penukaran Hadiah 10 Poin</span>
+                    <h3 class="font-serif text-xl font-bold text-cream">Klaim Gratis Refill 30ml</h3>
+                </div>
+                <button onclick="closeModal('claimRewardModal')" class="text-cream/60 hover:text-cream p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleConfirmClaimReward(event)" class="space-y-4">
+                <div class="p-3 rounded-xl bg-navy-950 border border-emerald-500/30 text-xs space-y-1">
+                    <p class="text-cream/70">Penerima Bonus: <strong id="claimMemberNameLabel" class="text-emerald-300">-</strong></p>
+                    <p class="text-cream/60">Hadiah: <strong class="text-gold-300">Gratis Refill 30ml</strong> (belum termasuk botol). Poin akan di-reset ke 0 setelah dicatat.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-cream/85 mb-1.5">
+                        Catatan Manual Klaim Bonus <span class="text-rose-400">*</span>
+                    </label>
+                    <textarea id="claimManualNoteInput" rows="2" required placeholder="Contoh: Ambil refill aroma Baccarat 30ml, pakai botol lama..."
+                        class="w-full px-4 py-2.5 rounded-xl bg-navy-950 border border-navy-700 focus:border-emerald-400 focus:outline-none text-sm text-cream placeholder-cream/35"></textarea>
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeModal('claimRewardModal')" class="flex-1 py-3 rounded-xl bg-navy-800 text-cream/80 font-semibold text-sm">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-sm shadow-lg">
+                        Simpan & Reset Poin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: RESTORE / GABUNG FILE BACKUP JSON -->
+    <div id="importConfirmModal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-navy-900 border border-gold-500/40 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-gold-500/20 pb-3">
+                <h3 class="font-serif text-lg font-bold text-gold-400">Pulihkan Data Backup (.JSON)</h3>
+                <button onclick="closeModal('importConfirmModal')" class="text-cream/60 hover:text-cream p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p id="importPreviewText" class="text-xs text-cream/80 leading-relaxed"></p>
+            <div class="space-y-2.5 pt-1">
+                <button type="button" onclick="executeImport('merge')" class="w-full py-3 px-4 rounded-xl gold-gradient-btn font-bold text-xs">
+                    Gabungkan dengan Data Cabang Saat Ini (Aman)
+                </button>
+                <button type="button" onclick="executeImport('overwrite')" class="w-full py-3 px-4 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-200 font-bold text-xs">
+                    Timpa Seluruh Data Cabang Saat Ini
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 6: PANDUAN PASANG DI HP -->
+    <div id="installModal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-navy-900 border border-gold-500/40 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-gold-500/20 pb-3">
+                <h3 class="font-serif text-lg font-bold text-gold-400">Pasang Permanen di HP Toko</h3>
+                <button onclick="closeModal('installModal')" class="text-cream/60 hover:text-cream p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-xs text-cream/80 leading-relaxed">
+                <div class="p-3 rounded-2xl bg-navy-950 border border-navy-800 space-y-1">
+                    <strong class="text-gold-300 block"><i class="fa-brands fa-apple mr-1.5"></i>iPhone (Safari):</strong>
+                    <p>1. Buka halaman ini di browser <strong>Safari</strong>.</p>
+                    <p>2. Ketuk ikon <strong>Share</strong> (kotak dengan panah ke atas).</p>
+                    <p>3. Pilih <strong>Add to Home Screen</strong> (Tambah ke Layar Utama).</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-navy-950 border border-navy-800 space-y-1">
+                    <strong class="text-emerald-300 block"><i class="fa-brands fa-android mr-1.5"></i>Android (Chrome):</strong>
+                    <p>1. Buka halaman ini di <strong>Google Chrome</strong>.</p>
+                    <p>2. Ketuk menu <strong>Titik Tiga (⋮)</strong> di pojok kanan atas.</p>
+                    <p>3. Pilih <strong>Install App</strong> atau <strong>Add to Home Screen</strong>.</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeModal('installModal')" class="w-full py-3 rounded-xl gold-gradient-btn font-bold text-sm">Mengerti</button>
+        </div>
+    </div>
+
+    <!-- MODAL 7: POPUP BACKUP BERKALA OTOMATIS (TIAP 7 HARI) -->
+    <div id="scheduledBackupModal" class="fixed inset-0 z-[52] bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-navy-900 border-2 border-amber-400/60 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-amber-500/25 pb-3.5">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 shrink-0">
+                        <i class="fa-solid fa-shield-halved text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300 block">Sistem Keamanan 7 Hari</span>
+                        <h3 class="font-serif text-xl font-bold text-cream">Backup Berkala Otomatis</h3>
+                    </div>
+                </div>
+                <button onclick="dismissScheduledBackupModal()" class="text-cream/60 hover:text-cream p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm text-cream/85 leading-relaxed">
+                <p id="modalBackupSummaryText">
+                    Siklus 7 hari telah tercapai untuk cabang ini. Unduh cadangan data lokal ke penyimpanan HP atau kirim ke WhatsApp Owner agar seluruh data member tetap aman.
+                </p>
+                <div class="p-3.5 rounded-2xl bg-navy-950 border border-navy-800 space-y-1.5 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-cream/55">Cabang Terkunci:</span>
+                        <strong id="modalBackupBranch" class="text-gold-300">-</strong>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-cream/55">ID Perangkat HP:</span>
+                        <strong id="modalBackupDevice" class="font-mono text-emerald-300">-</strong>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-cream/55">Total Data Member:</span>
+                        <strong id="modalBackupCounts" class="text-cream">0 Member • 0 Bonus</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+                <button type="button" onclick="runScheduledBackupNow()" class="w-full py-3.5 px-4 rounded-xl gold-gradient-btn font-bold text-sm shadow-lg flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Download Backup Otomatis (.JSON)</span>
+                </button>
+                <button type="button" onclick="closeModal('scheduledBackupModal'); shareBackupToOwner();" class="w-full py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-navy-950 font-bold text-sm flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span>Backup & Kirim ke WhatsApp Owner</span>
+                </button>
+                <button type="button" onclick="dismissScheduledBackupModal()" class="w-full py-2.5 rounded-xl bg-navy-800 text-cream/70 hover:text-cream font-semibold text-xs">
+                    Ingatkan Nanti (Banner Tetap Tampil)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 8: KONFIRMASI KUSTOM -->
+    <div id="confirmModal" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-navy-900 border border-gold-500/40 rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+            <h3 id="confirmTitle" class="font-serif text-lg font-bold text-gold-400">Konfirmasi</h3>
+            <p id="confirmMessage" class="text-xs text-cream/80 leading-relaxed"></p>
+            <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="closeModal('confirmModal')" class="flex-1 py-2.5 rounded-xl bg-navy-800 text-cream/80 font-semibold text-xs">Batal</button>
+                <button type="button" onclick="runConfirmYes()" class="flex-1 py-2.5 rounded-xl gold-gradient-btn font-bold text-xs">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const APP_BRAND_NAME = 'CARIBBEAN LOYALTYCARD';
+        const PERMANENT_APP_PASSWORD = 'caribbean1234';
+        const BACKUP_INTERVAL_DAYS = 7;
+        const BACKUP_INTERVAL_MS = BACKUP_INTERVAL_DAYS * 24 * 60 * 60 * 1000;
+        const MAX_BRANCHES_SUPPORTED = 10;
+
+        const BRANCHES_REGISTRY_KEY = 'caribbean_loyaltycard_branches_neutral_v1';
+        const ACTIVE_SESSION_KEY = 'caribbean_loyaltycard_session_neutral_v1';
+        const DEVICE_LOCK_KEY = 'caribbean_loyaltycard_device_neutral_v1';
+        const BRANCH_DATA_PREFIX = 'caribbean_loyaltycard_data_neutral_v1_';
+
+        let currentDevice = {
+            deviceId: '',
+            hardwareSignature: '',
+            deviceType: '',
+            platform: '',
+            screenRes: '',
+            customLabel: '',
+            registeredAt: ''
+        };
+
+        let currentBranchAccount = null;
+
+        let appState = {
+            storeName: APP_BRAND_NAME,
+            branchName: '',
+            storeWa: '',
+            storeLogo: '',
+            lastBackupAt: '',
+            lastBackupTimestamp: 0,
+            members: [],
+            bonusHistory: []
+        };
+
+        let activeMemberId = null;
+        let lastAnimatedTarget = 0;
+        let pendingTargetPoints = null;
+        let pendingImportedData = null;
+        let scheduledBackupCheckedSession = false;
+
+        async function registerServiceWorker() {
+            if (!('serviceWorker' in navigator)) return;
+            try {
+                await navigator.serviceWorker.register('./sw.js', { scope: './' });
+            } catch (error) {
+                console.warn('Service Worker belum dapat didaftarkan:', error);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            registerServiceWorker();
+            await initDeviceFingerprintAndLock();
+            enforceLockedPasswordInputs();
+            renderSavedBranchesOnLogin();
+
+            const sessionBranchSlug = localStorage.getItem(ACTIVE_SESSION_KEY);
+            const registry = getBranchesRegistry();
+
+            if (sessionBranchSlug) {
+                const foundBranch = registry.find(b => b.slug === sessionBranchSlug);
+                if (foundBranch && verifyDeviceLockForBranch(foundBranch)) {
+                    await completeLoginSession(foundBranch, false);
+                    return;
+                } else {
+                    localStorage.removeItem(ACTIVE_SESSION_KEY);
+                }
+            }
+
+            if (registry.length > 0) {
+                switchAuthMode('login');
+                document.getElementById('loginBranchName').value = registry[0].branchName;
+                document.getElementById('loginBranchName').readOnly = true;
+                document.getElementById('loginBranchName').classList.add('cursor-not-allowed', 'text-gold-300');
+            } else {
+                switchAuthMode('register');
+            }
+
+            showAuthScreen();
+        });
+
+        function fillPresetBranch(branchLabel) {
+            const input = document.getElementById('regBranchName');
+            if (!input) return;
+            input.value = branchLabel;
+            input.focus();
+            showToast(`Teks "${branchLabel}" siap dikunci ke HP ini.`, 'info');
+        }
+
+        function enforceLockedPasswordInputs() {
+            ['loginBranchPassword', 'regBranchPassword', 'lockedPermanentPasswordDisplay'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.value = PERMANENT_APP_PASSWORD;
+                    el.readOnly = true;
+                }
+            });
+        }
+
+        async function computeHardwareSignature() {
+            const rawSignals = [
+                navigator.userAgent || '',
+                navigator.platform || '',
+                navigator.language || '',
+                String(navigator.hardwareConcurrency || ''),
+                `${window.screen.width}x${window.screen.height}x${window.screen.colorDepth || 24}`,
+                Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+            ].join('|');
+
+            if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+                try {
+                    const msgUint8 = new TextEncoder().encode(rawSignals);
+                    const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+                    const hashArray = Array.from(new Uint8Array(hashBuffer));
+                    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24).toUpperCase();
+                } catch (e) {}
+            }
+            let hash = 0;
+            for (let i = 0; i < rawSignals.length; i++) {
+                hash = ((hash << 5) - hash) + rawSignals.charCodeAt(i);
+                hash |= 0;
+            }
+            return 'SIG-' + Math.abs(hash).toString(16).toUpperCase();
+        }
+
+        async function initDeviceFingerprintAndLock() {
+            let savedDevice = null;
+            try {
+                const raw = localStorage.getItem(DEVICE_LOCK_KEY);
+                if (raw) savedDevice = JSON.parse(raw);
+            } catch (e) {}
+
+            if (!savedDevice) {
+                savedDevice = await loadFromIndexedDB(DEVICE_LOCK_KEY);
+            }
+
+            const ua = navigator.userAgent || '';
+            let detectedType = 'Perangkat Web';
+
+            if (/iPhone/i.test(ua)) detectedType = 'iPhone (iOS)';
+            else if (/iPad/i.test(ua)) detectedType = 'iPad (iPadOS)';
+            else if (/Android/i.test(ua)) {
+                const matchModel = ua.match(/Android\s[\d.]+;\s([^;)]+)/i);
+                const modelName = matchModel && matchModel[1] ? matchModel[1].replace(/Build\/.*/i, '').trim() : 'Android';
+                detectedType = `Android (${modelName})`;
+            } else if (/Windows/i.test(ua)) detectedType = 'PC Windows';
+            else if (/Mac/i.test(ua)) detectedType = 'Mac / macOS';
+
+            const hardwareSignature = await computeHardwareSignature();
+            const screenRes = `${window.screen.width}x${window.screen.height}`;
+            const deviceId = (savedDevice && savedDevice.deviceId)
+                ? savedDevice.deviceId
+                : 'HP-' + hardwareSignature.slice(0, 4) + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+
+            currentDevice = {
+                deviceId: deviceId,
+                hardwareSignature: (savedDevice && savedDevice.hardwareSignature) ? savedDevice.hardwareSignature : hardwareSignature,
+                deviceType: detectedType,
+                platform: navigator.platform || 'Mobile',
+                screenRes: screenRes,
+                customLabel: (savedDevice && savedDevice.customLabel) ? savedDevice.customLabel : '',
+                registeredAt: (savedDevice && savedDevice.registeredAt) ? savedDevice.registeredAt : formatDateNow(true)
+            };
+
+            try {
+                localStorage.setItem(DEVICE_LOCK_KEY, JSON.stringify(currentDevice));
+                await saveToIndexedDB(DEVICE_LOCK_KEY, currentDevice);
+            } catch (e) {}
+
+            const labelDisplay = currentDevice.customLabel
+                ? `${currentDevice.customLabel} • ${currentDevice.deviceType}`
+                : currentDevice.deviceType;
+            document.getElementById('authDeviceSummary').textContent = labelDisplay;
+            document.getElementById('authDeviceIdBadge').textContent = currentDevice.deviceId;
+        }
+
+        function verifyDeviceLockForBranch(branchAccount) {
+            if (!branchAccount) return false;
+            if (!branchAccount.lockedDeviceId) return true;
+            return branchAccount.lockedDeviceId === currentDevice.deviceId;
+        }
+
+        function openPersistentDB() {
+            return new Promise((resolve) => {
+                if (!window.indexedDB) return resolve(null);
+                const req = indexedDB.open('CaribbeanLoyaltyCardNeutralDB', 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('kv_store')) {
+                        db.createObjectStore('kv_store');
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(null);
+            });
+        }
+
+        async function saveToIndexedDB(key, value) {
+            try {
+                const db = await openPersistentDB();
+                if (!db) return;
+                await new Promise((resolve) => {
+                    const tx = db.transaction('kv_store', 'readwrite');
+                    tx.objectStore('kv_store').put(value, key);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                });
+            } catch (e) {}
+        }
+
+        async function loadFromIndexedDB(key) {
+            try {
+                const db = await openPersistentDB();
+                if (!db) return null;
+                return new Promise((resolve) => {
+                    const tx = db.transaction('kv_store', 'readonly');
+                    const req = tx.objectStore('kv_store').get(key);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function createBranchSlug(branchName) {
+            return branchName.toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+        }
+
+        function getBranchesRegistry() {
+            try {
+                const raw = localStorage.getItem(BRANCHES_REGISTRY_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveBranchesRegistry(registry) {
+            try {
+                localStorage.setItem(BRANCHES_REGISTRY_KEY, JSON.stringify(registry));
+                saveToIndexedDB(BRANCHES_REGISTRY_KEY, registry);
+            } catch (e) {}
+        }
+
+        function switchAuthMode(mode) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const tabLogin = document.getElementById('authTabLogin');
+            const tabRegister = document.getElementById('authTabRegister');
+
+            enforceLockedPasswordInputs();
+
+            if (mode === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                tabLogin.className = 'py-3 rounded-xl gold-gradient-btn font-bold text-sm transition';
+                tabRegister.className = 'py-3 rounded-xl text-cream/70 hover:text-cream font-semibold text-sm transition';
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                tabRegister.className = 'py-3 rounded-xl gold-gradient-btn font-bold text-sm transition';
+                tabLogin.className = 'py-3 rounded-xl text-cream/70 hover:text-cream font-semibold text-sm transition';
+            }
+        }
+
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-regular fa-eye-slash text-sm';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-regular fa-eye text-sm';
+            }
+        }
+
+        function renderSavedBranchesOnLogin() {
+            const registry = getBranchesRegistry();
+            const box = document.getElementById('savedBranchesBox');
+            const list = document.getElementById('savedBranchesList');
+
+            if (registry.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            box.classList.remove('hidden');
+            list.innerHTML = registry.map(acc => `
+                <button type="button" onclick="quickFillLoginBranch('${escapeHtml(acc.branchName)}')"
+                    class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-gold-500/40 text-xs text-gold-300 font-semibold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-lock text-emerald-400 text-[11px]"></i>
+                    <span>${escapeHtml(acc.branchName)}</span>
+                </button>
+            `).join('');
+        }
+
+        function quickFillLoginBranch(branchName) {
+            const loginInput = document.getElementById('loginBranchName');
+            loginInput.value = branchName;
+            loginInput.readOnly = true;
+            loginInput.classList.add('cursor-not-allowed', 'text-gold-300');
+            enforceLockedPasswordInputs();
+        }
+
+        async function handleBranchRegister(e) {
+            e.preventDefault();
+            const branchName = document.getElementById('regBranchName').value.trim();
+            const storeWa = document.getElementById('regBranchWa').value.trim();
+            const deviceLabel = document.getElementById('regDeviceLabel').value.trim();
+
+            if (!branchName) {
+                showToast('Teks cabang wajib diisi!', 'error');
+                return;
+            }
+
+            const slug = createBranchSlug(branchName);
+            const registry = getBranchesRegistry();
+
+            if (registry.length >= 1) {
+                const lockedAcc = registry[0];
+                showToast(`HP ini sudah dikunci permanen untuk "${lockedAcc.branchName}". Hanya 1 akun cabang per HP yang diizinkan.`, 'error');
+                switchAuthMode('login');
+                quickFillLoginBranch(lockedAcc.branchName);
+                return;
+            }
+
+            if (registry.length >= MAX_BRANCHES_SUPPORTED) {
+                showToast(`Batas maksimal ${MAX_BRANCHES_SUPPORTED} akun cabang tercapai.`, 'error');
+                return;
+            }
+
+            if (deviceLabel) {
+                currentDevice.customLabel = deviceLabel;
+                localStorage.setItem(DEVICE_LOCK_KEY, JSON.stringify(currentDevice));
+                await saveToIndexedDB(DEVICE_LOCK_KEY, currentDevice);
+            }
+
+            const nowStr = formatDateNow(true);
+            const newAccount = {
+                slug: slug,
+                branchName: branchName,
+                lockedPassword: PERMANENT_APP_PASSWORD,
+                lockedDeviceId: currentDevice.deviceId,
+                lockedHardwareSig: currentDevice.hardwareSignature,
+                lockedDeviceType: currentDevice.deviceType,
+                createdAt: nowStr,
+                lastLoginAt: nowStr,
+                loginCount: 1
+            };
+
+            registry.push(newAccount);
+            saveBranchesRegistry(registry);
+
+            const initialData = {
+                storeName: APP_BRAND_NAME,
+                branchName: branchName,
+                storeWa: storeWa,
+                storeLogo: '',
+                lastBackupAt: '',
+                lastBackupTimestamp: Date.now(),
+                members: [],
+                bonusHistory: []
+            };
+            const dataKey = BRANCH_DATA_PREFIX + slug;
+            localStorage.setItem(dataKey, JSON.stringify(initialData));
+            await saveToIndexedDB(dataKey, initialData);
+
+            document.getElementById('regBranchName').value = '';
+            document.getElementById('regBranchWa').value = '';
+            enforceLockedPasswordInputs();
+
+            await completeLoginSession(newAccount, true);
+            showToast(`Cabang "${branchName}" dikunci permanen di HP ${currentDevice.deviceId}!`, 'success');
+        }
+
+        async function handleBranchLogin(e) {
+            e.preventDefault();
+            const branchNameInput = document.getElementById('loginBranchName').value.trim();
+            const passwordInput = document.getElementById('loginBranchPassword').value;
+
+            if (passwordInput !== PERMANENT_APP_PASSWORD) {
+                enforceLockedPasswordInputs();
+                showToast('Password aplikasi dikunci permanen pada sistem!', 'error');
+                return;
+            }
+
+            const slug = createBranchSlug(branchNameInput);
+            const registry = getBranchesRegistry();
+            const account = registry.find(b => b.slug === slug || b.branchName.toLowerCase() === branchNameInput.toLowerCase());
+
+            if (!account) {
+                showToast('Akun cabang ini tidak terdaftar di HP ini. Akun terdaftar di HP lain tidak bisa login di perangkat ini.', 'error');
+                return;
+            }
+
+            if (!verifyDeviceLockForBranch(account)) {
+                showToast(`Akses ditolak! Akun "${account.branchName}" terkunci permanen pada perangkat ${account.lockedDeviceId}.`, 'error');
+                return;
+            }
+
+            account.lastLoginAt = formatDateNow(true);
+            account.loginCount = (account.loginCount || 0) + 1;
+            saveBranchesRegistry(registry);
+
+            await completeLoginSession(account, true);
+            showToast(`Masuk ke ${account.branchName} (${currentDevice.deviceId})`, 'success');
+        }
+
+        async function completeLoginSession(account, isFreshLogin) {
+            currentBranchAccount = account;
+            localStorage.setItem(ACTIVE_SESSION_KEY, account.slug);
+
+            await loadBranchData(account);
+
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('mainAppShell').classList.remove('hidden');
+
+            activeMemberId = null;
+            closeActiveCard();
+            updateStoreUI();
+            renderMemberList();
+            renderBonusHistory();
+            switchTab('card');
+            generateDynamicManifestAndIcon();
+            checkSevenDayAutoBackup(isFreshLogin);
+        }
+
+        function showAuthScreen() {
+            document.getElementById('mainAppShell').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+            enforceLockedPasswordInputs();
+            renderSavedBranchesOnLogin();
+        }
+
+        function promptBranchLogout() {
+            showConfirm(
+                'Logout Akun Cabang?',
+                `Keluar dari sesi "${appState.branchName}"? Seluruh data member, poin, riwayat bonus, dan kunci perangkat HP tetap tersimpan permanen di HP ini.`,
+                () => {
+                    localStorage.removeItem(ACTIVE_SESSION_KEY);
+                    currentBranchAccount = null;
+                    activeMemberId = null;
+                    scheduledBackupCheckedSession = false;
+                    showAuthScreen();
+                    const registry = getBranchesRegistry();
+                    if (registry.length > 0) {
+                        switchAuthMode('login');
+                        quickFillLoginBranch(registry[0].branchName);
+                    }
+                    showToast('Berhasil logout. Data cabang tetap terkunci aman di HP ini.', 'info');
+                }
+            );
+        }
+
+        function getNextBackupDateLabel() {
+            const base = appState.lastBackupTimestamp || Date.now();
+            const nextDate = new Date(base + BACKUP_INTERVAL_MS);
+            return nextDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function checkSevenDayAutoBackup(triggerPopup = false) {
+            const banner = document.getElementById('sevenDayBackupBanner');
+            const drawerDot = document.getElementById('drawerBackupDueDot');
+            const statusBadge = document.getElementById('backupCycleStatusBadge');
+
+            if (!appState.lastBackupTimestamp) {
+                appState.lastBackupTimestamp = Date.now();
+                saveState();
+            }
+
+            const elapsedMs = Date.now() - appState.lastBackupTimestamp;
+            const isDue = elapsedMs >= BACKUP_INTERVAL_MS;
+            const daysPassed = Math.max(BACKUP_INTERVAL_DAYS, Math.floor(elapsedMs / (24 * 60 * 60 * 1000)));
+
+            if (isDue) {
+                if (banner) {
+                    banner.classList.remove('hidden');
+                    document.getElementById('bannerDaysElapsedBadge').textContent = `${daysPassed} Hari`;
+                    document.getElementById('bannerBackupMessage').textContent =
+                        `Sudah ${daysPassed} hari sejak backup terakhir cabang "${appState.branchName}". Lakukan backup berkala sekarang agar data di HP ini tetap aman.`;
+                }
+                if (drawerDot) drawerDot.classList.remove('hidden');
+                if (statusBadge) {
+                    statusBadge.textContent = 'Waktunya Backup!';
+                    statusBadge.className = 'px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-bold shrink-0';
+                }
+
+                if (triggerPopup && !scheduledBackupCheckedSession) {
+                    scheduledBackupCheckedSession = true;
+                    document.getElementById('modalBackupBranch').textContent = appState.branchName;
+                    document.getElementById('modalBackupDevice').textContent = `${currentDevice.deviceId} (${currentDevice.deviceType})`;
+                    document.getElementById('modalBackupCounts').textContent = `${appState.members.length} Member • ${(appState.bonusHistory || []).length} Bonus`;
+                    openModal('scheduledBackupModal');
+                }
+            } else {
+                if (banner) banner.classList.add('hidden');
+                if (drawerDot) drawerDot.classList.add('hidden');
+                if (statusBadge) {
+                    const remainingDays = Math.max(1, Math.ceil((BACKUP_INTERVAL_MS - elapsedMs) / (24 * 60 * 60 * 1000)));
+                    statusBadge.textContent = `Aman (${remainingDays} hari lagi)`;
+                    statusBadge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold shrink-0';
+                }
+            }
+        }
+
+        function dismissScheduledBackupModal() {
+            closeModal('scheduledBackupModal');
+        }
+
+        function runScheduledBackupNow() {
+            closeModal('scheduledBackupModal');
+            exportDataJSON(true);
+        }
+
+        function toggleLeftDrawer(open) {
+            const drawer = document.getElementById('leftNavDrawer');
+            if (open) {
+                document.getElementById('drawerBranchName').textContent = appState.branchName || 'Cabang';
+                const devLabel = currentDevice.customLabel
+                    ? `${currentDevice.customLabel} (${currentDevice.deviceId})`
+                    : `${currentDevice.deviceId} • ${currentDevice.deviceType}`;
+                document.getElementById('drawerDeviceInfo').textContent = devLabel;
+                document.getElementById('drawerBonusCountBadge').textContent = appState.bonusHistory.length;
+                drawer.classList.remove('hidden');
+            } else {
+                drawer.classList.add('hidden');
+            }
+        }
+
+        function navigateFromDrawer(tabName) {
+            toggleLeftDrawer(false);
+            switchTab(tabName);
+        }
+
+        function switchTab(tabName) {
+            const tabs = ['card', 'bonus', 'account'];
+            tabs.forEach(t => {
+                const section = document.getElementById('tab-' + t);
+                if (section) {
+                    if (t === tabName) section.classList.remove('hidden');
+                    else section.classList.add('hidden');
+                }
+            });
+
+            const btnMap = {
+                card: document.getElementById('drawer-btn-card'),
+                bonus: document.getElementById('drawer-btn-bonus'),
+                account: document.getElementById('drawer-btn-account')
+            };
+            Object.keys(btnMap).forEach(key => {
+                const btn = btnMap[key];
+                if (!btn) return;
+                if (key === tabName) {
+                    btn.classList.add('bg-gold-500/15', 'border-gold-500/40', 'text-gold-300');
+                    btn.classList.remove('bg-navy-950/60', 'border-transparent', 'text-cream/85');
+                } else {
+                    btn.classList.remove('bg-gold-500/15', 'border-gold-500/40', 'text-gold-300');
+                    btn.classList.add('bg-navy-950/60', 'border-transparent', 'text-cream/85');
+                }
+            });
+
+            if (tabName === 'card') renderMemberList();
+            if (tabName === 'bonus') renderBonusHistory();
+            if (tabName === 'account') updateStoreUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function loadBranchData(account) {
+            const dataKey = BRANCH_DATA_PREFIX + account.slug;
+            try {
+                let rawObj = null;
+                const localRaw = localStorage.getItem(dataKey);
+                if (localRaw) {
+                    rawObj = JSON.parse(localRaw);
+                } else {
+                    rawObj = await loadFromIndexedDB(dataKey);
+                }
+
+                if (rawObj) {
+                    appState = {
+                        storeName: APP_BRAND_NAME,
+                        branchName: account.branchName,
+                        storeWa: rawObj.storeWa || '',
+                        storeLogo: rawObj.storeLogo || '',
+                        lastBackupAt: rawObj.lastBackupAt || '',
+                        lastBackupTimestamp: rawObj.lastBackupTimestamp || Date.now(),
+                        members: Array.isArray(rawObj.members) ? rawObj.members.map(m => ({
+                            ...m,
+                            pointLogs: Array.isArray(m.pointLogs) ? m.pointLogs : []
+                        })) : [],
+                        bonusHistory: Array.isArray(rawObj.bonusHistory) ? rawObj.bonusHistory : []
+                    };
+                } else {
+                    appState = {
+                        storeName: APP_BRAND_NAME,
+                        branchName: account.branchName,
+                        storeWa: '',
+                        storeLogo: '',
+                        lastBackupAt: '',
+                        lastBackupTimestamp: Date.now(),
+                        members: [],
+                        bonusHistory: []
+                    };
+                    saveState();
+                }
+            } catch (err) {
+                console.error('Gagal memuat data cabang:', err);
+            }
+        }
+
+        function saveState() {
+            if (!currentBranchAccount) return;
+            const dataKey = BRANCH_DATA_PREFIX + currentBranchAccount.slug;
+            try {
+                localStorage.setItem(dataKey, JSON.stringify(appState));
+                saveToIndexedDB(dataKey, appState);
+            } catch (err) {
+                showToast('Memori browser penuh! Gunakan ukuran logo yang lebih kecil.', 'error');
+            }
+        }
+
+        function formatDateNow(withTime = true) {
+            const now = new Date();
+            const datePart = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            if (!withTime) return datePart;
+            const timePart = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            return `${datePart}, ${timePart}`;
+        }
+
+        function updateStoreUI() {
+            const headerImg = document.getElementById('headerLogoImg');
+            const headerFallback = document.getElementById('headerLogoFallback');
+            const settingsPreview = document.getElementById('settingsLogoPreview');
+            const settingsFallback = document.getElementById('settingsLogoFallback');
+            const headerBranch = document.getElementById('headerBranchBadge');
+            const headerDevice = document.getElementById('headerDeviceBadge');
+
+            if (appState.storeLogo) {
+                headerImg.src = appState.storeLogo;
+                headerImg.classList.remove('hidden');
+                headerFallback.classList.add('hidden');
+                settingsPreview.src = appState.storeLogo;
+                settingsPreview.classList.remove('hidden');
+                settingsFallback.classList.add('hidden');
+            } else {
+                headerImg.classList.add('hidden');
+                headerFallback.classList.remove('hidden');
+                settingsPreview.classList.add('hidden');
+                settingsFallback.classList.remove('hidden');
+            }
+
+            headerBranch.textContent = appState.branchName || 'Cabang';
+            headerDevice.innerHTML = `<i class="fa-solid fa-lock text-[9px] mr-1"></i>${escapeHtml(currentDevice.customLabel || currentDevice.deviceId)}`;
+
+            document.getElementById('branchNameInput').value = appState.branchName || '';
+            document.getElementById('storeWaInput').value = appState.storeWa || '';
+            document.getElementById('deviceLabelInput').value = currentDevice.customLabel || '';
+            enforceLockedPasswordInputs();
+
+            document.getElementById('accDeviceId').textContent = currentDevice.deviceId;
+            document.getElementById('accDeviceType').textContent = currentDevice.deviceType;
+            if (currentBranchAccount) {
+                document.getElementById('accBoundAt').textContent = currentBranchAccount.createdAt || '-';
+                document.getElementById('accLoginStats').textContent = `${currentBranchAccount.lastLoginAt || '-'} (${currentBranchAccount.loginCount || 1}x)`;
+            }
+
+            document.getElementById('lastBackupLabel').textContent = appState.lastBackupAt ? appState.lastBackupAt : 'Belum dibackup manual';
+            document.getElementById('nextBackupLabel').textContent = getNextBackupDateLabel();
+
+            checkSevenDayAutoBackup(false);
+
+            if (activeMemberId) {
+                renderActiveCard(false);
+            }
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            if (!file.type || !file.type.startsWith('image/')) {
+                showToast('Pilih file gambar yang valid.', 'error');
+                event.target.value = '';
+                return;
+            }
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('Ukuran logo maksimal 10 MB. Pilih gambar yang lebih kecil.', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onerror = function() {
+                showToast('Gambar gagal dibaca. Coba pilih file lain.', 'error');
+                event.target.value = '';
+            };
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onerror = function() {
+                    showToast('Format gambar tidak dapat dibuka.', 'error');
+                    event.target.value = '';
+                };
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 400;
+                    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                    canvas.width = Math.max(1, Math.round(img.width * scale));
+                    canvas.height = Math.max(1, Math.round(img.height * scale));
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) {
+                        showToast('Browser tidak mendukung pemrosesan logo.', 'error');
+                        event.target.value = '';
+                        return;
+                    }
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    try {
+                        appState.storeLogo = canvas.toDataURL('image/png');
+                        saveState();
+                        updateStoreUI();
+                        if (activeMemberId) renderActiveCard(false);
+                        generateDynamicManifestAndIcon();
+                        showToast('Logo tersimpan dan diterapkan pada kartu serta seluruh stempel.', 'success');
+                    } catch (error) {
+                        showToast('Logo gagal disimpan. Coba gambar dengan ukuran lebih kecil.', 'error');
+                    }
+                    event.target.value = '';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeStoreLogo() {
+            appState.storeLogo = '';
+            const input = document.getElementById('logoFileInput');
+            if (input) input.value = '';
+            saveState();
+            updateStoreUI();
+            if (activeMemberId) renderActiveCard(false);
+            showToast('Logo dihapus. Ikon standar digunakan kembali pada stempel.', 'info');
+        }
+
+        function saveStoreSettings() {
+            const waVal = document.getElementById('storeWaInput').value.trim();
+            const devLabelVal = document.getElementById('deviceLabelInput').value.trim();
+
+            appState.storeWa = waVal;
+            saveState();
+
+            currentDevice.customLabel = devLabelVal;
+            localStorage.setItem(DEVICE_LOCK_KEY, JSON.stringify(currentDevice));
+            saveToIndexedDB(DEVICE_LOCK_KEY, currentDevice);
+
+            updateStoreUI();
+            showToast(`Pengaturan "${appState.branchName}" berhasil disimpan permanen!`, 'success');
+        }
+
+        function handleAddMember(e) {
+            e.preventDefault();
+            const name = document.getElementById('newMemberName').value.trim();
+            const phone = document.getElementById('newMemberPhone').value.trim();
+            const initialPoints = parseInt(document.getElementById('newMemberInitialPoints').value, 10) || 0;
+            const initialNote = document.getElementById('newMemberNote').value.trim();
+
+            if (!name || !phone) return;
+
+            const logs = [];
+            if (initialPoints > 0 || initialNote) {
+                logs.push({
+                    id: 'log_' + Date.now(),
+                    date: formatDateNow(true),
+                    prevPoints: 0,
+                    newPoints: initialPoints,
+                    note: initialNote || 'Poin pendaftaran member baru'
+                });
+            }
+
+            const newMember = {
+                id: 'mbr_' + Date.now(),
+                name: name,
+                phone: phone,
+                points: initialPoints,
+                claims: 0,
+                joinedAt: formatDateNow(false),
+                pointLogs: logs
+            };
+
+            appState.members.unshift(newMember);
+            saveState();
+
+            document.getElementById('newMemberName').value = '';
+            document.getElementById('newMemberPhone').value = '';
+            document.getElementById('newMemberInitialPoints').value = '1';
+            document.getElementById('newMemberNote').value = '';
+            closeModal('addMemberModal');
+
+            selectMember(newMember.id);
+            renderMemberList();
+            showToast(`Member "${name}" berhasil ditambahkan!`, 'success');
+        }
+
+        function renderMemberList() {
+            const container = document.getElementById('memberListContainer');
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const clearBtn = document.getElementById('clearSearchBtn');
+
+            if (query.length > 0) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+
+            document.getElementById('totalMembersCount').textContent = appState.members.length;
+            document.getElementById('totalClaimsCount').textContent = appState.bonusHistory.length + 'x';
+
+            const filtered = appState.members.filter(m =>
+                m.name.toLowerCase().includes(query) ||
+                m.phone.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 rounded-2xl bg-navy-900/60 border border-navy-800">
+                        <i class="fa-solid fa-users-slash text-3xl text-cream/25 mb-2"></i>
+                        <p class="text-sm text-cream/60">Belum ada data member di cabang ini.</p>
+                        <button onclick="openModal('addMemberModal')" class="mt-3 px-4 py-2 rounded-xl bg-gold-500/20 text-gold-400 text-xs font-semibold border border-gold-500/30">
+                            + Tambah Member Baru
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(member => {
+                const isSelected = member.id === activeMemberId;
+                const isFull = member.points >= 10;
+                const lastLog = (member.pointLogs && member.pointLogs.length > 0) ? member.pointLogs[0] : null;
+
+                return `
+                    <div onclick="selectMember('${member.id}')"
+                        class="p-3.5 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-3 ${
+                            isSelected
+                            ? 'bg-navy-800 border-gold-500 shadow-md shadow-gold-500/10'
+                            : 'bg-navy-900/90 border-navy-800 hover:border-gold-500/40'
+                        }">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center font-serif font-bold text-sm shrink-0 ${
+                                isFull
+                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-400/50'
+                                : 'bg-gold-500/15 text-gold-400 border border-gold-500/30'
+                            }">
+                                ${member.name.charAt(0).toUpperCase()}
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-semibold text-sm text-cream truncate">${escapeHtml(member.name)}</h4>
+                                <p class="text-xs text-cream/60 flex items-center gap-1 truncate">
+                                    <i class="fa-brands fa-whatsapp text-emerald-400 text-[11px]"></i>
+                                    <span>${escapeHtml(member.phone)}</span>
+                                </p>
+                                ${lastLog && lastLog.note ? `<p class="text-[11px] text-gold-300/75 truncate mt-0.5"><i class="fa-regular fa-note-sticky mr-1"></i>${escapeHtml(lastLog.note)}</p>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${
+                                isFull
+                                ? 'bg-emerald-500 text-navy-950'
+                                : 'bg-navy-950 border border-gold-500/30 text-gold-400'
+                            }">
+                                ${member.points}/10
+                            </span>
+                            <i class="fa-solid fa-chevron-right text-xs text-cream/30"></i>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            renderMemberList();
+        }
+
+        function selectMember(id) {
+            activeMemberId = id;
+            lastAnimatedTarget = 0;
+            switchTab('card');
+            renderActiveCard(false);
+            renderMemberList();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeActiveCard() {
+            activeMemberId = null;
+            const activeCardSection = document.getElementById('activeCardSection');
+            if (activeCardSection) activeCardSection.classList.add('hidden');
+            renderMemberList();
+        }
+
+        function getActiveMember() {
+            return appState.members.find(m => m.id === activeMemberId) || null;
+        }
+
+        function renderActiveCard(animate = false) {
+            const member = getActiveMember();
+            const section = document.getElementById('activeCardSection');
+            if (!member) {
+                if (section) section.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            document.getElementById('cardMemberName').textContent = member.name;
+            document.getElementById('cardMemberPhone').textContent = member.phone;
+            document.getElementById('cardJoinDate').textContent = 'Sejak: ' + (member.joinedAt || '-');
+            document.getElementById('cardPointsBadge').textContent = member.points;
+            document.getElementById('cardMemberClaims').textContent = (member.claims || 0) + 'x';
+
+            const rewardReadyBox = document.getElementById('rewardReadyBox');
+            if (member.points >= 10) rewardReadyBox.classList.remove('hidden');
+            else rewardReadyBox.classList.add('hidden');
+
+            const stampGrid = document.getElementById('stampGrid');
+            let html = '';
+            for (let i = 1; i <= 10; i++) {
+                const isStamped = i <= member.points;
+                const shouldAnimate = animate && isStamped && i <= lastAnimatedTarget;
+                html += `
+                    <button type="button" onclick="onStampSlotClick(${i})"
+                        class="relative aspect-square rounded-2xl border flex flex-col items-center justify-center transition select-none overflow-hidden ${
+                            isStamped
+                            ? 'bg-gold-500/15 border-gold-400/70 text-gold-300 shadow-md'
+                            : 'bg-navy-950/80 border-navy-700 hover:border-gold-500/45 text-cream/50'
+                        }">
+                        ${isStamped ? `
+                            <div class="${shouldAnimate ? 'stamp-active-anim' : ''} stamp-seal w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center bg-navy-900/90 overflow-hidden">
+                                ${appState.storeLogo
+                                    ? `<img src="${appState.storeLogo}" alt="Stempel" class="w-full h-full object-cover">`
+                                    : `<i class="fa-solid fa-spray-can-sparkles text-gold-400 text-base sm:text-lg"></i>`
+                                }
+                            </div>
+                            <span class="mt-1 text-xs font-bold text-gold-300">#${i}</span>
+                        ` : `
+                            <span class="text-base sm:text-lg font-bold">${i}</span>
+                            <span class="text-[11px] text-cream/40">Poin</span>
+                        `}
+                    </button>
+                `;
+            }
+            stampGrid.innerHTML = html;
+            renderMemberPointLogs(member);
+        }
+
+        function onStampSlotClick(slotNumber) {
+            const member = getActiveMember();
+            if (!member) return;
+
+            let targetPoints = slotNumber;
+            if (member.points === slotNumber && slotNumber > 0) {
+                targetPoints = slotNumber - 1;
+            }
+
+            pendingTargetPoints = targetPoints;
+            const diff = targetPoints - member.points;
+            const diffText = diff >= 0 ? `(+${diff})` : `(${diff})`;
+
+            document.getElementById('stampModalTitle').textContent = `Atur ke ${targetPoints} / 10 Poin`;
+            document.getElementById('stampModalDiffBadge').textContent = `${member.points} → ${targetPoints} Poin ${diffText}`;
+            document.getElementById('stampNoteInput').value = '';
+            openModal('stampNoteModal');
+        }
+
+        function confirmStampWithNote(e) {
+            e.preventDefault();
+            const member = getActiveMember();
+            if (!member || pendingTargetPoints === null) return;
+
+            const note = document.getElementById('stampNoteInput').value.trim();
+            const prevPoints = member.points;
+            const newPoints = Math.max(0, Math.min(10, pendingTargetPoints));
+
+            member.points = newPoints;
+            if (!Array.isArray(member.pointLogs)) member.pointLogs = [];
+            member.pointLogs.unshift({
+                id: 'log_' + Date.now(),
+                date: formatDateNow(true),
+                prevPoints: prevPoints,
+                newPoints: newPoints,
+                note: note || (newPoints > prevPoints ? 'Penambahan poin stempel' : 'Penyesuaian poin stempel')
+            });
+
+            lastAnimatedTarget = newPoints > prevPoints ? newPoints : 0;
+            pendingTargetPoints = null;
+
+            saveState();
+            closeModal('stampNoteModal');
+            renderActiveCard(true);
+            renderMemberList();
+            showToast(`Poin ${member.name} diperbarui menjadi ${newPoints}/10.`, 'success');
+        }
+
+        function renderMemberPointLogs(member) {
+            const listEl = document.getElementById('memberPointLogsList');
+            const countEl = document.getElementById('memberPointLogsCount');
+            const logs = Array.isArray(member.pointLogs) ? member.pointLogs : [];
+
+            countEl.textContent = `${logs.length} catatan`;
+            if (logs.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-cream/45 text-center py-3">Belum ada catatan poin untuk member ini.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = logs.map(log => {
+                const diff = (log.newPoints ?? 0) - (log.prevPoints ?? 0);
+                const badgeClass = diff >= 0
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+                const sign = diff > 0 ? `+${diff}` : `${diff}`;
+                return `
+                    <div class="p-2.5 rounded-xl bg-navy-950 border border-navy-800 flex items-start justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <p class="text-cream/90 font-medium break-words">${escapeHtml(log.note || '-')}</p>
+                            <span class="text-[10px] text-cream/45 block mt-0.5">${escapeHtml(log.date || '-')}</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${badgeClass}">
+                            ${log.prevPoints ?? 0}→${log.newPoints ?? 0} (${sign})
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function promptResetPoints() {
+            const member = getActiveMember();
+            if (!member) return;
+            showConfirm(
+                'Reset Poin Member?',
+                `Reset poin ${member.name} dari ${member.points}/10 menjadi 0/10 tanpa mencatat klaim bonus?`,
+                () => {
+                    const prev = member.points;
+                    member.points = 0;
+                    if (!Array.isArray(member.pointLogs)) member.pointLogs = [];
+                    member.pointLogs.unshift({
+                        id: 'log_' + Date.now(),
+                        date: formatDateNow(true),
+                        prevPoints: prev,
+                        newPoints: 0,
+                        note: 'Reset poin manual ke 0'
+                    });
+                    saveState();
+                    renderActiveCard(false);
+                    renderMemberList();
+                    showToast(`Poin ${member.name} direset ke 0.`, 'info');
+                }
+            );
+        }
+
+        function openClaimRewardModal() {
+            const member = getActiveMember();
+            if (!member || member.points < 10) {
+                showToast('Poin member belum mencapai 10 poin.', 'error');
+                return;
+            }
+            document.getElementById('claimMemberNameLabel').textContent = member.name;
+            document.getElementById('claimManualNoteInput').value = '';
+            openModal('claimRewardModal');
+        }
+
+        function handleConfirmClaimReward(e) {
+            e.preventDefault();
+            const member = getActiveMember();
+            if (!member) return;
+
+            const manualNote = document.getElementById('claimManualNoteInput').value.trim();
+            if (!manualNote) {
+                showToast('Catatan manual klaim wajib diisi.', 'error');
+                return;
+            }
+
+            const claimDate = formatDateNow(true);
+            member.claims = (member.claims || 0) + 1;
+            member.points = 0;
+            if (!Array.isArray(member.pointLogs)) member.pointLogs = [];
+            member.pointLogs.unshift({
+                id: 'log_' + Date.now(),
+                date: claimDate,
+                prevPoints: 10,
+                newPoints: 0,
+                note: `Klaim Gratis Refill 30ml: ${manualNote}`
+            });
+
+            if (!Array.isArray(appState.bonusHistory)) appState.bonusHistory = [];
+            appState.bonusHistory.unshift({
+                id: 'claim_' + Date.now(),
+                memberId: member.id,
+                memberName: member.name,
+                memberPhone: member.phone,
+                branchName: appState.branchName,
+                deviceId: currentDevice.deviceId,
+                claimedAt: claimDate,
+                note: manualNote
+            });
+
+            saveState();
+            closeModal('claimRewardModal');
+            renderActiveCard(false);
+            renderMemberList();
+            renderBonusHistory();
+            showToast(`Bonus Gratis Refill 30ml untuk ${member.name} berhasil dicatat!`, 'success');
+        }
+
+        function renderBonusHistory() {
+            const container = document.getElementById('bonusHistoryContainer');
+            const badge = document.getElementById('bonusArchiveTotalBadge');
+            const drawerBadge = document.getElementById('drawerBonusCountBadge');
+            const history = Array.isArray(appState.bonusHistory) ? appState.bonusHistory : [];
+
+            if (badge) badge.textContent = `${history.length} Klaim`;
+            if (drawerBadge) drawerBadge.textContent = history.length;
+
+            if (!container) return;
+            const searchInput = document.getElementById('bonusSearchInput');
+            const q = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+            const filtered = history.filter(item =>
+                (item.memberName || '').toLowerCase().includes(q) ||
+                (item.memberPhone || '').toLowerCase().includes(q) ||
+                (item.note || '').toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 rounded-2xl bg-navy-900/60 border border-navy-800">
+                        <i class="fa-solid fa-award text-3xl text-cream/25 mb-2"></i>
+                        <p class="text-sm text-cream/60">Belum ada riwayat klaim bonus 30ml.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => `
+                <div class="p-4 rounded-2xl bg-navy-900 border border-emerald-500/25 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h4 class="font-bold text-sm text-cream">${escapeHtml(item.memberName || '-')}</h4>
+                            <p class="text-xs text-cream/60">${escapeHtml(item.memberPhone || '-')} • <span class="text-emerald-400">${escapeHtml(item.claimedAt || '-')}</span></p>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold shrink-0">
+                            Refill 30ml
+                        </span>
+                    </div>
+                    <p class="text-xs text-gold-300 bg-navy-950 p-2.5 rounded-xl border border-navy-800">
+                        <i class="fa-regular fa-note-sticky mr-1 text-gold-400"></i>${escapeHtml(item.note || '-')}
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        function openEditMemberModal() {
+            const member = getActiveMember();
+            if (!member) return;
+            document.getElementById('editMemberId').value = member.id;
+            document.getElementById('editMemberName').value = member.name;
+            document.getElementById('editMemberPhone').value = member.phone;
+            openModal('editMemberModal');
+        }
+
+        function handleEditMember(e) {
+            e.preventDefault();
+            const id = document.getElementById('editMemberId').value;
+            const name = document.getElementById('editMemberName').value.trim();
+            const phone = document.getElementById('editMemberPhone').value.trim();
+            const member = appState.members.find(m => m.id === id);
+            if (!member || !name || !phone) return;
+
+            member.name = name;
+            member.phone = phone;
+            saveState();
+            closeModal('editMemberModal');
+            renderActiveCard(false);
+            renderMemberList();
+            showToast('Data member berhasil diperbarui.', 'success');
+        }
+
+        function deleteCurrentMember() {
+            const member = getActiveMember();
+            if (!member) return;
+            const targetId = member.id;
+            const targetName = member.name;
+
+            closeModal('editMemberModal');
+            showConfirm(
+                'Hapus Member?',
+                `Hapus "${targetName}" dari daftar member aktif?`,
+                () => {
+                    appState.members = appState.members.filter(m => m.id !== targetId);
+                    saveState();
+                    closeActiveCard();
+                    renderMemberList();
+                    showToast(`Member "${targetName}" dihapus.`, 'info');
+                }
+            );
+        }
+
+        function formatWaNumber(raw) {
+            let digits = (raw || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+            return digits;
+        }
+
+        function sendWhatsAppUpdate() {
+            const member = getActiveMember();
+            if (!member) return;
+
+            const targetPhone = formatWaNumber(member.phone);
+            if (!targetPhone) {
+                showToast('Nomor WhatsApp member tidak valid.', 'error');
+                return;
+            }
+
+            const sisa = Math.max(0, 10 - member.points);
+            const lastLog = (member.pointLogs && member.pointLogs.length > 0) ? member.pointLogs[0] : null;
+            const noteLine = lastLog && lastLog.note ? `\nCatatan terakhir: ${lastLog.note}` : '';
+            const rewardLine = member.points >= 10
+                ? `\nSelamat! Poin Anda sudah penuh (10/10) dan berhak klaim *Gratis Refill 30ml* (belum termasuk botol).`
+                : `\nKurang *${sisa} poin* lagi untuk *Gratis Refill 30ml* (belum termasuk botol).`;
+
+            const text =
+                `Halo Kak *${member.name}*,\n` +
+                `Terima kasih telah berbelanja di *${APP_BRAND_NAME}* (${appState.branchName}).\n` +
+                `Poin member Anda saat ini: *${member.points}/10 poin*.` +
+                noteLine +
+                rewardLine;
+
+            window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function exportDataJSON(resetSevenDayTimer = true) {
+            try {
+                if (resetSevenDayTimer) {
+                    appState.lastBackupAt = formatDateNow(true);
+                    appState.lastBackupTimestamp = Date.now();
+                    saveState();
+                }
+
+                const payload = {
+                    app: APP_BRAND_NAME,
+                    exportedAt: new Date().toISOString(),
+                    backupCycleDays: BACKUP_INTERVAL_DAYS,
+                    lockedDevice: currentDevice,
+                    data: appState
+                };
+                updateStoreUI();
+
+                const slug = (currentBranchAccount && currentBranchAccount.slug) || 'cabang';
+                const dateStamp = new Date().toISOString().slice(0, 10);
+                const filename = `caribbean_loyaltycard_${slug}_${dateStamp}.json`;
+
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showToast(`File backup "${filename}" berhasil diunduh. Jadwal 7 hari diperbarui!`, 'success');
+            } catch (err) {
+                showToast('Gagal mengekspor file backup.', 'error');
+            }
+        }
+
+        function exportDataCSV() {
+            try {
+                const rows = [['Nama Member', 'No WA', 'Poin Saat Ini', 'Total Klaim Bonus', 'Tanggal Bergabung', 'Catatan Terakhir']];
+                appState.members.forEach(m => {
+                    const lastNote = (m.pointLogs && m.pointLogs[0] && m.pointLogs[0].note) ? m.pointLogs[0].note : '';
+                    rows.push([m.name || '', m.phone || '', m.points ?? 0, m.claims ?? 0, m.joinedAt || '', lastNote]);
+                });
+                const csvContent = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+                const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `rekap_member_${(currentBranchAccount && currentBranchAccount.slug) || 'cabang'}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Rekap CSV berhasil diunduh.', 'success');
+            } catch (err) {
+                showToast('Gagal membuat file CSV.', 'error');
+            }
+        }
+
+        function shareBackupToOwner() {
+            exportDataJSON(true);
+            const ownerWa = formatWaNumber(appState.storeWa);
+            const summary =
+                `*BACKUP DATA BERKALA - ${APP_BRAND_NAME}*\n` +
+                `Cabang: *${appState.branchName}*\n` +
+                `HP Terkunci: ${currentDevice.deviceId} (${currentDevice.deviceType})\n` +
+                `Total Member: ${appState.members.length}\n` +
+                `Total Klaim Bonus 30ml: ${(appState.bonusHistory || []).length}\n` +
+                `Waktu Backup: ${formatDateNow(true)}`;
+
+            const waUrl = ownerWa
+                ? `https://wa.me/${ownerWa}?text=${encodeURIComponent(summary)}`
+                : `https://wa.me/?text=${encodeURIComponent(summary)}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        function handleImportFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const incoming = parsed && parsed.data ? parsed.data : parsed;
+                    if (!incoming || !Array.isArray(incoming.members)) {
+                        showToast('Format file backup tidak dikenali.', 'error');
+                        return;
+                    }
+                    pendingImportedData = incoming;
+                    document.getElementById('importPreviewText').textContent =
+                        `Ditemukan ${incoming.members.length} member dan ${(incoming.bonusHistory || []).length} riwayat bonus pada file.`;
+                    openModal('importConfirmModal');
+                } catch (err) {
+                    showToast('File JSON rusak atau tidak valid.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function executeImport(mode) {
+            if (!pendingImportedData) return;
+            const inc = pendingImportedData;
+
+            if (mode === 'overwrite') {
+                appState.members = inc.members || [];
+                appState.bonusHistory = inc.bonusHistory || [];
+                if (Object.prototype.hasOwnProperty.call(inc, 'storeLogo')) appState.storeLogo = inc.storeLogo || '';
+                if (Object.prototype.hasOwnProperty.call(inc, 'storeWa')) appState.storeWa = inc.storeWa || '';
+            } else {
+                // Saat penggabungan, pertahankan profil aktif; pulihkan logo hanya jika cabang ini belum memilikinya.
+                if (!appState.storeLogo && inc.storeLogo) appState.storeLogo = inc.storeLogo;
+                if (!appState.storeWa && inc.storeWa) appState.storeWa = inc.storeWa;
+                const existingMap = new Map(appState.members.map(m => [m.id, m]));
+                (inc.members || []).forEach(m => {
+                    if (!existingMap.has(m.id)) appState.members.push(m);
+                });
+                const existingClaims = new Set((appState.bonusHistory || []).map(c => c.id));
+                const mergedBonus = [...(appState.bonusHistory || [])];
+                (inc.bonusHistory || []).forEach(c => {
+                    if (!existingClaims.has(c.id)) mergedBonus.push(c);
+                });
+                appState.bonusHistory = mergedBonus;
+            }
+
+            pendingImportedData = null;
+            saveState();
+            closeModal('importConfirmModal');
+            updateStoreUI();
+            renderMemberList();
+            renderBonusHistory();
+            showToast('Data backup berhasil dipulihkan!', 'success');
+        }
+
+        function generateDynamicManifestAndIcon() {
+            // Manifest statis menyediakan ikon dan metadata instalasi PWA.
+            // Nama cabang tetap ditampilkan di dalam aplikasi, tanpa mengganti manifest instalasi.
+            const manifestLink = document.querySelector('link[rel="manifest"]');
+            if (manifestLink && !manifestLink.getAttribute('href')) {
+                manifestLink.setAttribute('href', './manifest.webmanifest');
+            }
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        let confirmCallback = null;
+        function showConfirm(title, message, onYes) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            confirmCallback = onYes;
+            openModal('confirmModal');
+        }
+
+        function runConfirmYes() {
+            const cb = confirmCallback;
+            confirmCallback = null;
+            closeModal('confirmModal');
+            if (typeof cb === 'function') cb();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-400/60 text-rose-200',
+                info: 'bg-navy-900/95 border-gold-400/50 text-gold-200'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                info: 'fa-circle-info text-gold-400'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center gap-2.5 backdrop-blur-md transition-all ${styles[type] || styles.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm shrink-0"></i><span class="flex-1">${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                setTimeout(() => toast.remove(), 220);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+    </script>
+</body>
+</html>
